@@ -7,7 +7,7 @@ const PUBLIC_PORT = process.env.PUBLIC_PORT ?? PORT;
 
 const IMAGES_SERVE_PATH = 'images';
 
-const KNOWN_TOTE_BARCODES = ['12345', '54321', '12312'];
+const KNOWN_TOTE_BARCODES = ['10234', '20543', '30123'];
 
 app.use(`/${IMAGES_SERVE_PATH}`, express.static('assets'));
 

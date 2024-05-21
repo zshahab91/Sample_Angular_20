@@ -54,7 +54,12 @@ The application should have the following:
    key presses and emits a value when the `Enter` key is pressed. You can either import the function as-is,
    or copy-paste it into your assignment. 
    Also, you can write your own implementation if you prefer or make adjustments to the existing one.
-2. When the tote is scanned, an endpoint is called to fetch information about the contents in the tote.
+2. The helper function emits a value always, and it doesn't matter what the value is.
+   The following logic should apply to scanned barcodes:
+      - The tote barcode starts with 10, 20, or 30. (e.g. `10234`, `20543`, or `30123` are valid barcodes)
+      - Shouldn't emit a new value if it passed less than 500ms since the last emitted value.
+      - Shouldn't emit duplicate values when a correct value is scanned again (e.g. `102345` is typed/scanned twice in a row)
+3. When the tote is scanned, an endpoint is called to fetch information about the contents in the tote.
    The response will contain the article details that needs to be displayed on the screen and checked (Screen 2).
 
    `GET /api/tote/{tote_barcode}/contents`
@@ -71,15 +76,14 @@ The application should have the following:
         }
    }
    ```
-3. Using the contents of the tote, display the article that is in the tote
+4. Using the contents of the tote, display the article that is in the tote
    and ask the user to count how many products in the tote have quality issues (Screen 2).
-4. Once the user has counted the number of products with quality issues, they can submit the count.
-   - If the user didn't count any products with quality issues, they should be able to submit 0 
-     and this data should be submitted to `POST /api/tote/{tote_barcode}/complete`. 
+5. Once the user has counted the number of products with quality issues, they can submit the count.
+   - If user selects 0 items with quality issues, the UI should call `POST /api/tote/{tote_barcode}/complete`.
      After successful submission, return to the first screen.
    - If the quantity of products with quality issues is greater than 0, the user should be asked to 
      select a quality issue. DO NOT call any endpoints at this moment.
-5. If quantity > 0, show a screen asking the user to identify the quality issue. 
+6. If quantity > 0, show a screen asking the user to identify the quality issue. 
    User can only select 1 issue - we acknowledge the limitation here that there can be multiple issues, 
    but for our initial implementation we are ok with users choosing the most prominent issue. 
    The list of issues should be a static list with 4 options to select:
@@ -87,7 +91,7 @@ The application should have the following:
    - Mold
    - Ripeness
    - Color
-6. After the user selects an issue, call the mocked BE to report the quality issue. 
+7. After the user selects an issue, call the mocked BE to report the quality issue. 
    
    `POST /api/tote/{tote_barcode}/report-issue`
 
@@ -98,7 +102,7 @@ The application should have the following:
           quantity: number;
     }
     ```
-7. Handle the response from the server. 
+8. Handle the response from the server. 
    - If the response is successful, return to the first screen. 
    - If the response is unsuccessful, stay on the same page, show an error message to the user and allow them to try again.
    
@@ -113,7 +117,7 @@ The mock server can be served in two ways:
 
 Once the server is running, the following endpoints will be exposed:
 
-In all the endpoints, the `tote_barcode` is a string and can be one of the following values: `12345`, `54321`, or `12321`.
+In all the endpoints, the `tote_barcode` is a string and can be one of the following values: `10234`, `20543`, or `30123`.
 
 1. `/api/tote/{tote_barcode}/contents`.
    ```
