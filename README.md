@@ -43,9 +43,9 @@ we need someone to periodically check that the items in each tote do not have qu
 
 Create an Angular application following the wireframes.
 
-![image1](https://github.com/PicnicNext/picnic-recruitment-task-angular/assets/9272646/93744617-bd18-4c55-9ca2-cec51db828cb)
-![image2](https://github.com/PicnicNext/picnic-recruitment-task-angular/assets/9272646/01cbc36b-09ac-4cac-bfa5-8b28a6e257dd)
-![image3](https://github.com/PicnicNext/picnic-recruitment-task-angular/assets/9272646/0d05a7ac-b1fb-46fd-81a5-1ebf4dc89949)
+![image1](./assets/image1.png)
+![image2](./assets/image2.png)
+![image3](./assets/image3.png)
 
 The application should have the following:
 
