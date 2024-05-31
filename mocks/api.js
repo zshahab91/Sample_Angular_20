@@ -1,5 +1,7 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
+const bodyParser = require('body-parser');
 
 const app = express();
 const PORT = process.env.PORT ?? 3000;
@@ -9,7 +11,8 @@ const IMAGES_SERVE_PATH = 'images';
 
 const KNOWN_TOTE_BARCODES = ['10234', '20543', '30123'];
 
-app.use(`/${IMAGES_SERVE_PATH}`, express.static('assets'));
+app.use(`/${IMAGES_SERVE_PATH}`, express.static(path.join(__dirname, 'assets')));
+app.use(bodyParser.json());
 
 app.use(
     cors({
@@ -55,41 +58,37 @@ app.get('/api/tote/:id/contents', (req, res) => {
             });
             break;
         default:
-            res.status(404).send({
+            res.status(404).json({
                 error: `Tote with id ${req.params.id} not found.`
             });
     }
 });
 
 app.post('/api/tote/:id/report-issue', (req, res) => {
-    if (!req.body) {
-        res.status(422).send({
+    if (!req.body?.issue || !req.body?.quantity) {
+        res.status(422).json({
             error: 'Invalid request body'
         });
     } else if (!KNOWN_TOTE_BARCODES.includes(req.params.id)) {
-        res.status(404).send({
-            error: `Tote ${req.body.tote} not found.`
+        res.status(404).json({
+            error: `Tote ${req.params.id} not found.`
         });
     }
 
     res.json({
-        message: `Issue reported for tote ${req.params.tote}`
+        message: `Issue reported for tote ${req.params.id}`
     });
 });
 
 app.post('/api/tote/:id/complete', (req, res) => {
-    if (!req.body) {
-        res.status(422).send({
-            error: 'Invalid request body'
-        });
-    } else if (!KNOWN_TOTE_BARCODES.includes(req.params.id)) {
-        res.status(404).send({
-            error: `Tote ${req.body.tote} not found.`
+    if (!KNOWN_TOTE_BARCODES.includes(req.params.id)) {
+        res.status(404).json({
+            error: `Tote ${req.params.id} not found.`
         });
     }
 
     res.json({
-        message: `Tote ${req.params.tote} returned successfully`
+        message: `Tote ${req.params.id} returned successfully`
     });
 });
 
