@@ -36,76 +36,43 @@ you enjoy it!
 
 ## Task ##
 
-We would like you to create a small application that guides a user through a flow 
+We would like you to create a small Angular application that guides a user through a flow 
 to complete a warehouse process. Our automated warehouse is full of “totes” (crates that store products) 
 full of products that we sell to customers. To ensure high-quality items are sent to customers, 
 we need someone to periodically check that the items in each tote do not have quality issues.
 
-Create an Angular application following the wireframes.
+### Requirements ### 
 
-![image1](./assets/image1.png)
-![image2](./assets/image2.png)
-![image3](./assets/image3.png)
-
-The application should have the following:
-
-1. A screen that asks the user to scan a tote barcode (Screen 1). Since we don't have a real barcode scanner, 
-   in `./helpers/mock-scanner.ts` you can find a helper function that simulates the barcode scanner. It registers all
-   key presses and emits a value when the `Enter` key is pressed. You can either import the function as-is,
-   or copy-paste it into your assignment. 
-   Also, you can write your own implementation if you prefer or make adjustments to the existing one.
-2. The helper function emits a value always, and it doesn't matter what the value is.
-   The following logic should apply to scanned barcodes:
-      - The tote barcode starts with 10, 20, or 30. (e.g. `10234`, `20543`, or `30123` are valid barcodes)
-      - Shouldn't emit a new value if it passed less than 500ms since the last emitted value.
-      - Shouldn't emit duplicate values when a correct value is scanned again (e.g. `102345` is typed/scanned twice in a row)
-3. When the tote is scanned, an endpoint is called to fetch information about the contents in the tote.
-   The response will contain the article details that needs to be displayed on the screen and checked (Screen 2).
-
-   `GET /api/tote/{tote_barcode}/contents`
-   
-   Response:
-   ```typescript
-   {
-        contents: {
-            article: {
-                name: string;
-                image: string;
-            };
-            quantity: number
-        }
-   }
-   ```
-4. Using the contents of the tote, display the article that is in the tote
-   and ask the user to count how many products in the tote have quality issues (Screen 2).
-5. Once the user has counted the number of products with quality issues, they can submit the count.
-   - If user selects 0 items with quality issues, the UI should call `POST /api/tote/{tote_barcode}/complete`.
-     After successful submission, return to the first screen.
-   - If the quantity of products with quality issues is greater than 0, the user should be asked to 
-     select a quality issue. DO NOT call any endpoints at this moment.
-6. If quantity > 0, show a screen asking the user to identify the quality issue. 
-   User can only select 1 issue - we acknowledge the limitation here that there can be multiple issues, 
-   but for our initial implementation we are ok with users choosing the most prominent issue. 
-   The list of issues should be a static list with 4 options to select:
+1. **The application should contain all the elements in the following wireframes.**
+   1. You may add additional styling to make it look nicer, but the overall functionality should remain the same. 
+2. Screen 1 should allow the user to "scan" a tote barcode. 
+   1. Since we don't have a real barcode scanner, we have provided a barcode simulator for you. Please find details [here](#barcode-scanner-)
+   2. The user is only allowed to scan valid tote barcodes, which begin with `10`, `20` or `30`  (e.g. `10234`, `20543`, or `30123` are valid barcodes)
+   3. The application should only respond to 1 barcode scan every 500ms, to prevent responding to duplicate scans
+   4. The application should ignore consecutive scans of the same barcode, to prevent accidental duplicate scans 
+3. When the tote is scanned, the [tote contents](#get-tote-contents-) endpoint should be called to fetch tote contents and navigate to screen 2. 
+4. Screen 2 should display the contents of the tote and ask the user to count the quantity of poor quality products in the tote. 
+   1. User should be allowed to input any value from 0 - the quantity in the tote, using the `+` and `-` buttons. 
+5. If user enters quantity = 0 on screen 2, the [Complete quality check](#complete-quality-check-) endpoint should be called. 
+   1. After a successful response from the endpoint, return to screen 1. 
+6. If user enters quantity > 0 on screen 2, navigate to screen 3. 
+7. Screen 3 should ask the user to identify the issue. The list of issues should be a static list with 4 options to select:
    - Damaged
    - Mold
    - Ripeness
    - Color
-7. After the user selects an issue, call the mocked BE to report the quality issue. 
-   
-   `POST /api/tote/{tote_barcode}/report-issue`
+8. After selecting an issue, call the [Report issue](#report-issue) endpoint
+   1. If the response is successful, return to the first screen.
+   2. If the response is unsuccessful, stay on the same page, show an error message to the user and allow them to try again.
+    
 
-    Request example:
-    ```typescript
-    {
-          issue: string;
-          quantity: number;
-    }
-    ```
-8. Handle the response from the server. 
-   - If the response is successful, return to the first screen. 
-   - If the response is unsuccessful, stay on the same page, show an error message to the user and allow them to try again.
-   
+![image1](./assets/image1.png)
+*Screen 1*
+![image2](./assets/image2.png)
+*Screen 2*
+![image3](./assets/image3.png)
+*Screen 3*
+
 
 ## API Overview ##
 
@@ -119,6 +86,7 @@ Once the server is running, the following endpoints will be exposed:
 
 In all the endpoints, the `tote_barcode` is a string and can be one of the following values: `10234`, `20543`, or `30123`.
 
+### Get tote contents 
 1. `/api/tote/{tote_barcode}/contents`.
    ```
    method: GET
@@ -136,6 +104,8 @@ In all the endpoints, the `tote_barcode` is a string and can be one of the follo
       }
    }
    ```
+   
+### Complete quality check  
 2. `/api/tote/{tote_barcode}/complete`
    ```
    method: POST
@@ -148,6 +118,8 @@ In all the endpoints, the `tote_barcode` is a string and can be one of the follo
       message: string;
    }
    ```
+   
+### Report issue
 3. `/api/tote/{tote_barcode}/report-issue`
    ```typescript
    method: POST
@@ -167,6 +139,14 @@ In all the endpoints, the `tote_barcode` is a string and can be one of the follo
       message: string;
    }
    ```
+   
+## Barcode Scanner ##
+
+* You can find a helper function to simulate the barcode scanner in ./helpers/mock-scanner.ts. 
+* It registers all key presses and emits a value when the Enter key is pressed. 
+  * This means you can simulate scanning a barcode by typing the barcode in and pressing the `Enter` key. 
+* You can either import the function as-is, or copy-paste it into your assignment. 
+  * You can write your own implementation if you prefer or make adjustments to the existing one.
 
 ## Notes ##
 
