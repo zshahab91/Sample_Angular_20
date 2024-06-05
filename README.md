@@ -54,7 +54,8 @@ we need someone to periodically check that the items in each tote do not have qu
 4. Screen 2 should display the contents of the tote and ask the user to count the quantity of poor quality products in the tote. 
    1. User should be allowed to input any value from 0 - the quantity in the tote, using the `+` and `-` buttons. 
 5. If user enters quantity = 0 on screen 2, the [Complete quality check](#complete-quality-check-) endpoint should be called. 
-6. If user enters quantity > 0, navigate to screen 3. 
+   1. After a successful response from the endpoint, return to screen 1. 
+6. If user enters quantity > 0 on screen 2, navigate to screen 3. 
 7. Screen 3 should ask the user to identify the issue. The list of issues should be a static list with 4 options to select:
    - Damaged
    - Mold
