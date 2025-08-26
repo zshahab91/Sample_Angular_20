@@ -1,0 +1,81 @@
+:host {
+	display: block;
+	font-family: Inter, Roboto, Arial, sans-serif;
+}
+
+.home-hero {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 80vh;
+	padding: 1.5rem;
+}
+
+.hero-card {
+	width: 420px;
+	border-radius: 16px;
+	padding: 0;
+	overflow: hidden;
+	text-align: left;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.hero-image {
+	width: 100%;
+	display: block;
+	object-fit: cover;
+	height: 180px;
+}
+
+.hero-body {
+	padding: 1.25rem 1.5rem 2rem 1.5rem;
+}
+
+.hero-body h1 {
+	margin: 0 0 0.25rem 0;
+	font-size: 1.25rem;
+}
+
+.hero-body p {
+	margin: 0 0 1rem 0;
+	color: #666;
+}
+
+.barcode-field {
+	width: 100%;
+	margin-bottom: 1rem;
+}
+
+.actions {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.barcode-preview {
+	margin-top: 1.25rem;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.barcode-lines {
+	width: 100%;
+	height: 70px;
+	max-width: 400px;
+	background-image: repeating-linear-gradient(
+		90deg,
+		#000 0px,
+		#000 2px,
+		transparent 2px,
+		transparent 6px
+	);
+	background-size: 100% 100%;
+	box-shadow: inset 0 0 0 2px #fff;
+}
+
+.barcode-number {
+	margin-top: 0.5rem;
+	font-family: monospace;
+	letter-spacing: 0.15rem;
+	color: #111;
+}
