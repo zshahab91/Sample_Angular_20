@@ -60,7 +60,6 @@ export class App implements OnDestroy {
           // Navigate to details page after successful scan
           this.router.navigate(['/tote-details']);
         }
-        console.log('Tote contents:', result);
       },
       error: (err) => {
         console.error('Failed to fetch tote contents', err);

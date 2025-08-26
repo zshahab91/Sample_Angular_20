@@ -1,0 +1,23 @@
+<main class="home">
+  <mat-card class="hero-card">
+    <div class="hero-body">
+      <h1>Warehouse Tote Quality Check</h1>
+      <p>Scan a tote barcode to begin the quality check process.</p>
+      <!-- Barcode preview -->
+      <div class="barcode-preview" aria-hidden="false">
+        <div class="barcode-lines" role="img" aria-label="Barcode bands"></div>
+      </div>
+      <br/>
+      <mat-form-field appearance="outline" class="barcode-field">
+        <mat-icon matPrefix>qr_code</mat-icon>
+        <input matInput placeholder="Scan or type barcode" [ngModel]="barcode()" (ngModelChange)="barcode.set($event)" />
+      </mat-form-field>
+      <div class="actions">
+        <button mat-stroked-button color="primary" (click)="scan()">Scan</button>
+        <button mat-flat-button color="accent" [disabled]="isSimulating" (click)="toggleSimulator()">
+          {{ isSimulating ? 'Stop Simulator' : 'Use Simulator' }}
+        </button>
+      </div>
+    </div>
+  </mat-card>
+</main>
