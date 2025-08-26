@@ -10,12 +10,14 @@
       <br/>
       <mat-form-field appearance="outline" class="barcode-field">
         <mat-icon matPrefix>qr_code</mat-icon>
-        <input matInput placeholder="Scan or type barcode" [(ngModel)]="barcode" />
+  <input matInput placeholder="Scan or type barcode" [ngModel]="barcode()" (ngModelChange)="barcode.set($event)" />
       </mat-form-field>
 
       <div class="actions">
-        <button mat-stroked-button color="primary">Scan</button>
-        <button mat-flat-button color="accent">Use Simulator</button>
+        <button mat-stroked-button color="primary" (click)="scan()">Scan</button>
+        <button mat-flat-button color="accent" [disabled]="isSimulating" (click)="toggleSimulator()">
+          {{ isSimulating ? 'Stop Simulator' : 'Use Simulator' }}
+        </button>
       </div>
     </div>
   </mat-card>
