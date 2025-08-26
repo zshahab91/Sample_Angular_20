@@ -10,12 +10,25 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { throttleTime, distinctUntilChanged, filter as rxFilter } from 'rxjs/operators';
 import { createScannerMock } from '../helpers/mock-scanner';
+import { ApiService } from './services/api.service';
+import { Store } from '@ngrx/store';
+import { setToteBarcode } from './store/tote-barcode.store';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, CommonModule, MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, FormsModule],
+  imports: [
+    RouterOutlet,
+    CommonModule,
+    MatCardModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    FormsModule,
+  ],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
 })
 export class App implements OnDestroy {
   protected readonly title = signal('picnic-app');
@@ -25,10 +38,34 @@ export class App implements OnDestroy {
   private scannerSub?: Subscription;
   isSimulating = false;
 
+  constructor(private api: ApiService, private store: Store, private router: Router) {}
+
   scan() {
-    // handle a scanned barcode
-    // read the signal value with barcode()
-    console.log('scanned barcode', this.barcode());
+    const code = this.barcode();
+    if (!code) return;
+    // Stop simulator after scan
+    if (this.scannerSub) {
+      this.scannerSub.unsubscribe();
+      this.scannerSub = undefined;
+      this.isSimulating = false;
+    }
+
+    this.api.getToteContents(code).subscribe({
+      next: (result) => {
+        // Save result in NgRx store
+        if (result && result.article && typeof result.quantity === 'number') {
+          this.store.dispatch(
+            setToteBarcode({ article: result.article, quantity: result.quantity })
+          );
+          // Navigate to details page after successful scan
+          this.router.navigate(['/tote-details']);
+        }
+        console.log('Tote contents:', result);
+      },
+      error: (err) => {
+        console.error('Failed to fetch tote contents', err);
+      },
+    });
   }
 
   toggleSimulator() {

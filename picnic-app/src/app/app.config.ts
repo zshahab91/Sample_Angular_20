@@ -1,4 +1,5 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection, importProvidersFrom } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 
 import { StoreModule } from '@ngrx/store';
@@ -13,6 +14,7 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideRouter(routes),
     provideClientHydration(withEventReplay()),
-    importProvidersFrom(StoreModule.forRoot({ toteBarcode: toteBarcodeReducer }))
+  importProvidersFrom(StoreModule.forRoot({ toteBarcode: toteBarcodeReducer })),
+  provideHttpClient()
   ]
 };
