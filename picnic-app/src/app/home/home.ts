@@ -13,6 +13,7 @@ import { Router } from '@angular/router';
 import { ApiService } from '../services/api.service';
 import { setToteBarcode } from '../store/tote-barcode.store';
 import { createScannerMock } from '../../helpers/mock-scanner';
+import { ToastService } from '../services/toast.service';
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -34,7 +35,17 @@ export class HomeComponent implements OnDestroy {
   private scannerSub?: Subscription;
   isSimulating = false;
 
-  constructor(private api: ApiService, private store: Store, private router: Router) {}
+  toastMsg = signal<string | null>(null);
+  toastType = signal<'success' | 'error'>('success');
+  private toastUnsub?: () => void;
+
+  constructor(private api: ApiService, private store: Store, private router: Router, private toast: ToastService) {
+    this.toastUnsub = this.toast.onToast((msg, type) => {
+      this.toastMsg.set(msg);
+      this.toastType.set(type);
+      setTimeout(() => this.toastMsg.set(null), 2500);
+    });
+  }
 
   scan() {
     const code = this.barcode();
@@ -46,14 +57,14 @@ export class HomeComponent implements OnDestroy {
     }
     this.api.getToteContents(code).subscribe({
       next: (result) => {
-        if (result && result.article && typeof result.quantity === 'number') {
+        if (result) {
           this.store.dispatch(setToteBarcode({ article: result.article, quantity: result.quantity }));
+          this.toast.show('Tote loaded successfully!', 'success');
           this.router.navigate(['/tote-details']);
         }
-        console.log('Tote contents:', result);
       },
       error: (err) => {
-        console.error('Failed to fetch tote contents', err);
+        this.toast.show(err.error.error, 'error');
       },
     });
   }
@@ -80,5 +91,6 @@ export class HomeComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     if (this.scannerSub) this.scannerSub.unsubscribe();
+    if (this.toastUnsub) this.toastUnsub();
   }
 }

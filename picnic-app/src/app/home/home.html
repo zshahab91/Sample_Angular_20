@@ -1,4 +1,7 @@
 <main class="home">
+  <div *ngIf="toastMsg()" class="toast" [ngClass]="toastType()">
+    {{ toastMsg() }}
+  </div>
   <mat-card class="hero-card">
     <div class="hero-body">
       <h1>Warehouse Tote Quality Check</h1>
