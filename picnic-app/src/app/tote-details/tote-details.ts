@@ -33,33 +33,18 @@ export class ToteDetailsComponent {
     private route: ActivatedRoute,
     private toast: ToastService
   ) {
-    // If the URL contains a barcode, try to load its contents (useful for deep links)
     const qp = this.route.snapshot.queryParamMap;
     const code = qp.get('barcode');
-    const historyState = (typeof window !== 'undefined' && (window as any).history?.state) || {};
+    // Read article and quantity from navigation state
+    const nav = (typeof window !== 'undefined' && (window as any).history?.state) || {};
+    const article = nav.article;
+    const quantity = nav.quantity;
 
-    // If history.state already contains the tote, use it first (back/forward navigation)
-    if (historyState && (historyState.article || historyState.barcode)) {
-      this.tote.set({ barcode: historyState.barcode, article: historyState.article, quantity: historyState.quantity });
-    }
-
-    if (code) {
-      const current = this.tote();
-      if (!current || current.barcode !== code) {
-        this.loading.set(true);
-        this.api.getToteContents(code).subscribe({
-          next: (result) => {
-            const contents = result?.contents ?? result;
-            this.tote.set({ barcode: code, article: contents.article, quantity: contents.quantity });
-            this.loading.set(false);
-          },
-          error: (err) => {
-            this.loading.set(false);
-            this.toast.show(err?.error?.error || 'Failed to load tote', 'error');
-            this.router.navigate(['/']);
-          },
-        });
-      }
+    if (code && article && quantity) {
+      this.tote.set({ barcode: code, article, quantity });
+    } else {
+      // If we don't have enough data, redirect to home
+      this.router.navigate(['/']);
     }
   }
 

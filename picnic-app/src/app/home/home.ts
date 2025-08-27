@@ -6,8 +6,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
-import { distinctUntilChanged, filter as rxFilter } from 'rxjs/operators';
+import { Subscription, of } from 'rxjs';
+import { distinctUntilChanged, filter as rxFilter, throttleTime, switchMap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ApiService } from '../services/api.service';
 import { createScannerMock } from '../../helpers/mock-scanner';
@@ -63,7 +63,27 @@ export class HomeComponent implements OnDestroy {
       this.scannerSub = undefined;
       this.isSimulating = false;
     }
-    this.router.navigate(['/tote-details'], { queryParams: { barcode: code } });
+    // Throttle API call to 500ms
+    of(code).pipe(
+      throttleTime(500),
+      switchMap((barcode) => this.api.getToteContents(barcode))
+    ).subscribe({
+      next: (result) => {
+        const contents = result?.contents ?? result;
+        this.router.navigate(['/tote-details'], {
+          queryParams: {
+            barcode: code,
+          },
+          state: {
+            article: contents.article,
+            quantity: contents.quantity
+          }
+        });
+      },
+      error: (err) => {
+        this.toast.show(err?.error?.error || 'Failed to load tote', 'error');
+      }
+    });
   }
 
   toggleSimulator() {
@@ -75,7 +95,12 @@ export class HomeComponent implements OnDestroy {
     }
     this.isSimulating = true;
     this.scannerSub = createScannerMock()
-      .pipe(rxFilter(isAllowedBarcode), duplicateFilterWithin(500), distinctUntilChanged())
+      .pipe(
+        rxFilter(isAllowedBarcode),
+        duplicateFilterWithin(500),
+        distinctUntilChanged(),
+        throttleTime(500)
+      )
       .subscribe((code: string) => {
         this.barcode.set(code);
         this.scan();
