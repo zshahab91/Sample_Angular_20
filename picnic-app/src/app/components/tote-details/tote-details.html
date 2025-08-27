@@ -1,10 +1,10 @@
-<main>
+<main class="main">
   @if (tote()) { @if (toastMsg()) {
   <div class="toast" [ngClass]="toastType()">
     {{ toastMsg() }}
   </div>
   }
-  <mat-card class="tote-details-card">
+  <mat-card class="main_card tote-details-card">
     @if (tote().article) {
     <div class="tote-details-img-wrap">
       <img [src]="tote().article.image" [alt]="tote().article.name" class="tote-details-img" />

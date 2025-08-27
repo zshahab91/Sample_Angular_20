@@ -1,10 +1,10 @@
-<main>
+<main class="main">
   @if (toastMsg()) {
   <div class="toast" [ngClass]="toastType()">
     {{ toastMsg() }}
   </div>
   }
-  <mat-card class="report-card">
+  <mat-card class="main_card">
     <h2>Report an issue</h2>
     @if (poorCount !== undefined) {
     <p>
