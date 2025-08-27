@@ -55,7 +55,7 @@ export class ToteDetailsComponent {
           this.loading.set(false);
           this.toast.show(err?.error?.error || 'Failed to load tote', 'error');
           this.router.navigate(['/']);
-        }
+        },
       });
     } else {
       // If we don't have enough data, redirect to home
@@ -77,7 +77,7 @@ export class ToteDetailsComponent {
   }
 
   confirm() {
-    const poor = this.poorCount();
+    const poorCount = this.poorCount();
     const tote = this.tote();
     const barcode = tote?.barcode;
     if (!tote || !barcode) {
@@ -86,7 +86,7 @@ export class ToteDetailsComponent {
       return;
     }
 
-    if (poor === 0) {
+    if (poorCount === 0) {
       // complete the tote and return to home
       this.api.completeTote(barcode).subscribe({
         next: (res) => {
@@ -104,6 +104,13 @@ export class ToteDetailsComponent {
 
     // poor > 0 -> go to report issue screen (screen 3)
     // pass state (barcode and poorCount)
-    this.router.navigate(['/report-issue'], { state: { barcode, poorCount: poor } });
+    this.router.navigate(['/report-issue'], {
+      queryParams: {
+        barcode
+      },
+      state: {
+        poorCount
+      },
+    });
   }
 }
