@@ -9,10 +9,10 @@ import { FormsModule } from '@angular/forms';
 import { Subscription, of } from 'rxjs';
 import { distinctUntilChanged, filter as rxFilter, throttleTime, switchMap } from 'rxjs/operators';
 import { Router } from '@angular/router';
-import { ApiService } from '../services/api.service';
-import { createScannerMock } from '../../helpers/mock-scanner';
-import { validateScan, isDuplicateScan, isAllowedBarcode, duplicateFilterWithin } from '../helpers/scan-utils';
-import { ToastService } from '../services/toast.service';
+import { ApiService } from '../../services/api.service';
+import { createScannerMock } from '../../../helpers/mock-scanner';
+import { validateScan, isDuplicateScan, isAllowedBarcode, duplicateFilterWithin } from '../../helpers/scan-utils';
+import { ToastService } from '../../services/toast.service';
 @Component({
   selector: 'app-home',
   standalone: true,

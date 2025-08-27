@@ -5,9 +5,9 @@ import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 // no rxjs-interop needed anymore
-import { ApiService } from '../services/api.service';
+import { ApiService } from '../../services/api.service';
 import { Router, ActivatedRoute } from '@angular/router';
-import { ToastService } from '../services/toast.service';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-tote-details',
