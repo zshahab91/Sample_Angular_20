@@ -28,9 +28,17 @@ export class ReportIssueComponent {
   constructor(private router: Router, private route: ActivatedRoute, private api: ApiService, private toast: ToastService) {
     // Prefer query params for navigation state; fall back to history.state for compatibility
     const qp = this.route.snapshot.queryParamMap;
-    this.barcode = qp.get('barcode') || (window && (window as any).history?.state?.barcode) || undefined;
-    const poor = qp.get('poorCount') ?? (window && (window as any).history?.state?.poorCount);
-    this.poorCount = poor !== null && poor !== undefined ? Number(poor) : undefined;
+    const qpBarcode = qp.get('barcode') ?? (window && (window as any).history?.state?.barcode);
+    const qpPoor = qp.get('poorCount') ?? (window && (window as any).history?.state?.poorCount);
+
+    // Require both barcode and poorCount to be present; otherwise redirect to home
+    if (!qpBarcode || qpPoor === null || qpPoor === undefined) {
+      this.router.navigate(['/']);
+      return;
+    }
+
+    this.barcode = qpBarcode;
+    this.poorCount = Number(qpPoor);
   }
 
   select(issue: string) {
