@@ -22,6 +22,10 @@ export class ToteDetailsComponent {
   poorCount = signal(0);
   loading = signal(false);
 
+  toastMsg = signal<string | null>(null);
+  toastType = signal<'success' | 'error'>('success');
+  private toastUnsub?: () => void;
+
   // convenience getters for template
   get quantity() {
     return this.tote() ? this.tote().quantity : 0;
@@ -33,6 +37,11 @@ export class ToteDetailsComponent {
     private route: ActivatedRoute,
     private toast: ToastService
   ) {
+    this.toastUnsub = this.toast.onToast((msg, type) => {
+      this.toastMsg.set(msg);
+      this.toastType.set(type);
+      setTimeout(() => this.toastMsg.set(null), 2500);
+    });
     const qp = this.route.snapshot.queryParamMap;
     const code = qp.get('barcode');
     // Read article and quantity from navigation state
@@ -92,7 +101,7 @@ export class ToteDetailsComponent {
         next: (res) => {
           this.loading.set(false);
           this.toast.show(res?.message || 'Tote completed successfully.', 'success');
-          setTimeout(() => this.router.navigate(['/']), 500);
+          setTimeout(() => this.router.navigate(['/']), 2500);
         },
         error: (err) => {
           this.loading.set(false);
@@ -107,8 +116,11 @@ export class ToteDetailsComponent {
     this.router.navigate(['/report-issue'], {
       queryParams: {
         barcode,
-        poorCount
-      }
+        poorCount,
+      },
     });
+  }
+  ngOnDestroy(): void {
+    if (this.toastUnsub) this.toastUnsub();
   }
 }

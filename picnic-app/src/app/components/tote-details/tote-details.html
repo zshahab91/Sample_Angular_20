@@ -1,34 +1,40 @@
-@if (tote()) {
+<main>
+  @if (tote()) { @if (toastMsg()) {
+  <div class="toast" [ngClass]="toastType()">
+    {{ toastMsg() }}
+  </div>
+  }
   <mat-card class="tote-details-card">
     @if (tote().article) {
-      <div class="tote-details-img-wrap">
-        <img [src]="tote().article.image" [alt]="tote().article.name" class="tote-details-img" />
+    <div class="tote-details-img-wrap">
+      <img [src]="tote().article.image" [alt]="tote().article.name" class="tote-details-img" />
+    </div>
+    <div class="tote-details-info">
+      <h2>{{ tote().article.name }}</h2>
+      <div class="tote-details-qty">
+        Quantity: <b>{{ tote().quantity }}</b>
       </div>
-      <div class="tote-details-info">
-        <h2>{{ tote().article.name }}</h2>
-        <div class="tote-details-qty">
-          Quantity: <b>{{ tote().quantity }}</b>
-        </div>
 
-        <div class="poor-row">
-          <div class="poor-counter">
-            <label>Poor quality count</label>
-            <div class="controls">
-              <button mat-icon-button (click)="decrement()" aria-label="decrease">
-                <mat-icon>remove</mat-icon>
-              </button>
-              <div class="count">{{ poorCount() }}</div>
-              <button mat-icon-button (click)="increment()" aria-label="increase">
-                <mat-icon>add</mat-icon>
-              </button>
-            </div>
+      <div class="poor-row">
+        <div class="poor-counter">
+          <label>Poor quality count</label>
+          <div class="controls">
+            <button mat-icon-button (click)="decrement()" aria-label="decrease">
+              <mat-icon>remove</mat-icon>
+            </button>
+            <div class="count">{{ poorCount() }}</div>
+            <button mat-icon-button (click)="increment()" aria-label="increase">
+              <mat-icon>add</mat-icon>
+            </button>
           </div>
         </div>
-        <div class="actions">
-          <button mat-flat-button color="primary" (click)="confirm()">Confirm</button>
-          <button mat-button (click)="cancel()">Cancel</button>
-        </div>
       </div>
+      <div class="actions">
+        <button mat-flat-button color="primary" (click)="confirm()">Confirm</button>
+        <button mat-button (click)="cancel()">Cancel</button>
+      </div>
+    </div>
     }
   </mat-card>
-}
+  }
+</main>

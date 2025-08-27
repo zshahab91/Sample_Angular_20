@@ -25,12 +25,21 @@ export class ReportIssueComponent {
   barcode: string | undefined;
   poorCount: number | undefined;
 
+  toastMsg = signal<string | null>(null);
+  toastType = signal<'success' | 'error'>('success');
+  private toastUnsub?: () => void;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
     private api: ApiService,
     private toast: ToastService
   ) {
+    this.toastUnsub = this.toast.onToast((msg, type) => {
+      this.toastMsg.set(msg);
+      this.toastType.set(type);
+      setTimeout(() => this.toastMsg.set(null), 2500);
+    });
     // Read barcode from query params and poorCount from navigation state
     const qp = this.route.snapshot.queryParamMap;
     const barcode = qp.get('barcode');
@@ -67,7 +76,7 @@ export class ReportIssueComponent {
         // stop loading, show success, then redirect after 500ms so user sees the toast
         this.loading.set(false);
         this.toast.show(res?.message || 'Tote completed successfully.', 'success');
-        setTimeout(() => this.router.navigate(['/']), 500);
+        setTimeout(() => this.router.navigate(['/']), 2500);
       },
       error: (err) => {
         this.loading.set(false);
@@ -78,5 +87,8 @@ export class ReportIssueComponent {
 
   cancel() {
     this.router.navigate(['/']);
+  }
+  onDestroy(): void {
+    if (this.toastUnsub) this.toastUnsub();
   }
 }
