@@ -5,6 +5,10 @@
   </div>
   }
   <mat-card class="main_card tote-details-card">
+    <a class="back-link" (click)="router.navigate(['/'])">
+      <mat-icon style="margin-right: 4px">arrow_back</mat-icon>
+      Back to Home
+    </a>
     @if (tote().article) {
     <div class="tote-details-img-wrap">
       <img [src]="tote().article.image" [alt]="tote().article.name" class="tote-details-img" />

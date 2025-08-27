@@ -7,11 +7,19 @@ import { MatButtonModule } from '@angular/material/button';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { ToastService } from '../../services/toast.service';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-report-issue',
   standalone: true,
-  imports: [CommonModule, MatCardModule, MatListModule, MatButtonModule, FormsModule],
+  imports: [
+    CommonModule,
+    MatCardModule,
+    MatListModule,
+    MatButtonModule,
+    FormsModule,
+    MatIconModule,
+  ],
   templateUrl: './report-issue.html',
   styleUrl: './report-issue.scss',
 })
@@ -30,7 +38,7 @@ export class ReportIssueComponent {
   private toastUnsub?: () => void;
 
   constructor(
-    private router: Router,
+    public router: Router,
     private route: ActivatedRoute,
     private api: ApiService,
     private toast: ToastService

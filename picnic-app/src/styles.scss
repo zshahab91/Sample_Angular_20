@@ -60,6 +60,9 @@ body {
     overflow: hidden;
     text-align: left;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    h2, p{
+      text-align: center;
+    }
   }
 }
 .toast {
@@ -83,4 +86,18 @@ body {
 }
 .toast.error {
   background: #d32f2f;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 1rem;
+  text-decoration: none;
+  color: #a900aa;
+  font-weight: 500;
+  cursor: pointer;
+  position: absolute;
+  left: 0.5rem;
+  &:hover {
+    text-decoration: underline;
+  }
 }

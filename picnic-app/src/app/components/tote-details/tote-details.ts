@@ -33,7 +33,7 @@ export class ToteDetailsComponent {
 
   constructor(
     private api: ApiService,
-    private router: Router,
+    public router: Router,
     private route: ActivatedRoute,
     private toast: ToastService
   ) {

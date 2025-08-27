@@ -5,6 +5,11 @@
   </div>
   }
   <mat-card class="main_card">
+    <a class="back-link" (click)="router.navigate(['/'])">
+      <mat-icon style="margin-right: 4px">arrow_back</mat-icon>
+      Back to Home
+    </a>
+    <br/>
     <h2>Report an issue</h2>
     @if (poorCount !== undefined) {
     <p>
