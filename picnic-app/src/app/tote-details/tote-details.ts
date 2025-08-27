@@ -1,11 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Store, select } from '@ngrx/store';
-import { ToteBarcodeState, setToteBarcode } from '../store/tote-barcode.store';
+// Removed NgRx store usage from this component; tote is kept in a local signal
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { toSignal } from '@angular/core/rxjs-interop';
+// no rxjs-interop needed anymore
 import { ApiService } from '../services/api.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ToastService } from '../services/toast.service';
@@ -18,8 +17,8 @@ import { ToastService } from '../services/toast.service';
   styleUrl: './tote-details.scss',
 })
 export class ToteDetailsComponent {
-  // convert the store observable to a signal so templates can use @if cleanly
-  tote = null as any;
+  // local signal holding the loaded tote (barcode, article, quantity)
+  tote = signal<any | null>(null);
   poorCount = signal(0);
   loading = signal(false);
 
@@ -29,16 +28,21 @@ export class ToteDetailsComponent {
   }
 
   constructor(
-    private store: Store<{ toteBarcode: ToteBarcodeState }>,
     private api: ApiService,
     private router: Router,
     private route: ActivatedRoute,
     private toast: ToastService
   ) {
-    this.tote = toSignal(this.store.pipe(select('toteBarcode')));
     // If the URL contains a barcode, try to load its contents (useful for deep links)
     const qp = this.route.snapshot.queryParamMap;
     const code = qp.get('barcode');
+    const historyState = (typeof window !== 'undefined' && (window as any).history?.state) || {};
+
+    // If history.state already contains the tote, use it first (back/forward navigation)
+    if (historyState && (historyState.article || historyState.barcode)) {
+      this.tote.set({ barcode: historyState.barcode, article: historyState.article, quantity: historyState.quantity });
+    }
+
     if (code) {
       const current = this.tote();
       if (!current || current.barcode !== code) {
@@ -46,9 +50,7 @@ export class ToteDetailsComponent {
         this.api.getToteContents(code).subscribe({
           next: (result) => {
             const contents = result?.contents ?? result;
-            this.store.dispatch(
-              setToteBarcode({ barcode: code, article: contents.article, quantity: contents.quantity })
-            );
+            this.tote.set({ barcode: code, article: contents.article, quantity: contents.quantity });
             this.loading.set(false);
           },
           error: (err) => {

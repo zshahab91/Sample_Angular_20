@@ -7,12 +7,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
-import { throttleTime, distinctUntilChanged, filter as rxFilter } from 'rxjs/operators';
-import { Store } from '@ngrx/store';
+import { distinctUntilChanged, filter as rxFilter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ApiService } from '../services/api.service';
-import { setToteBarcode } from '../store/tote-barcode.store';
 import { createScannerMock } from '../../helpers/mock-scanner';
+import { validateScan, isDuplicateScan, isAllowedBarcode, duplicateFilterWithin } from '../helpers/scan-utils';
 import { ToastService } from '../services/toast.service';
 @Component({
   selector: 'app-home',
@@ -32,6 +31,8 @@ import { ToastService } from '../services/toast.service';
 export class HomeComponent implements OnDestroy {
   protected readonly title = signal('picnic-app');
   barcode = signal('');
+  private lastScanned?: string;
+  private lastScanTime?: number;
   private scannerSub?: Subscription;
   isSimulating = false;
 
@@ -39,7 +40,7 @@ export class HomeComponent implements OnDestroy {
   toastType = signal<'success' | 'error'>('success');
   private toastUnsub?: () => void;
 
-  constructor(private api: ApiService, private store: Store, private router: Router, private toast: ToastService) {
+  constructor(private api: ApiService, private router: Router, private toast: ToastService) {
     this.toastUnsub = this.toast.onToast((msg, type) => {
       this.toastMsg.set(msg);
       this.toastType.set(type);
@@ -49,29 +50,20 @@ export class HomeComponent implements OnDestroy {
 
   scan() {
     const code = this.barcode();
-    if (!code) return;
+    const v = validateScan(code);
+    if (!v.ok) {
+      this.toast.show(v.message || 'Invalid barcode', 'error');
+      return;
+    }
+    if (isDuplicateScan(code, this.lastScanned, this.lastScanTime)) return;
+    this.lastScanned = code;
+    this.lastScanTime = Date.now();
     if (this.scannerSub) {
       this.scannerSub.unsubscribe();
       this.scannerSub = undefined;
       this.isSimulating = false;
     }
-    this.api.getToteContents(code).subscribe({
-      next: (result) => {
-        if (result) {
-          console.log(result);
-          const contents = result.contents;
-          // include the scanned barcode so downstream screens can call complete/report endpoints
-          this.store.dispatch(
-            setToteBarcode({ barcode: code, article: contents.article, quantity: contents.quantity })
-          );
-          this.toast.show('Tote loaded successfully!', 'success');
-          this.router.navigate(['/tote-details'], { queryParams: { barcode: code } });
-        }
-      },
-      error: (err) => {
-        this.toast.show(err.error.error, 'error');
-      },
-    });
+    this.router.navigate(['/tote-details'], { queryParams: { barcode: code } });
   }
 
   toggleSimulator() {
@@ -83,11 +75,7 @@ export class HomeComponent implements OnDestroy {
     }
     this.isSimulating = true;
     this.scannerSub = createScannerMock()
-      .pipe(
-        rxFilter((code: string) => /^(10|20|30)/.test(code)),
-        throttleTime(500, undefined, { leading: true, trailing: false }),
-        distinctUntilChanged()
-      )
+      .pipe(rxFilter(isAllowedBarcode), duplicateFilterWithin(500), distinctUntilChanged())
       .subscribe((code: string) => {
         this.barcode.set(code);
         this.scan();
