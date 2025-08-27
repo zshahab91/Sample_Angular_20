@@ -1,15 +1,32 @@
 <mat-card class="tote-details-card" *ngIf="tote() as t; else noTote">
   <div *ngIf="t.article; else noArticle">
     <div class="tote-details-img-wrap">
-      <img
-        [src]="t.article.image"
-        [alt]="t.article.name"
-        class="tote-details-img"
-      />
+      <img [src]="t.article.image" [alt]="t.article.name" class="tote-details-img" />
     </div>
     <div class="tote-details-info">
       <h2>{{ t.article.name }}</h2>
-      <div class="tote-details-qty">Quantity: <b>{{ t.quantity }}</b></div>
+      <div class="tote-details-qty">
+        Quantity: <b>{{ t.quantity }}</b>
+      </div>
+
+      <div class="poor-row">
+        <div class="poor-counter">
+          <label>Poor quality count</label>
+          <div class="controls">
+            <button mat-icon-button (click)="decrement()" aria-label="decrease">
+              <mat-icon>remove</mat-icon>
+            </button>
+            <div class="count">{{ poorCount() }}</div>
+            <button mat-icon-button (click)="increment()" aria-label="increase">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button mat-flat-button color="primary" (click)="confirm()">Confirm</button>
+        <button mat-button (click)="cancel()">Cancel</button>
+      </div>
     </div>
   </div>
 </mat-card>

@@ -55,7 +55,7 @@ export class App implements OnDestroy {
         // Save result in NgRx store
         if (result && result.article && typeof result.quantity === 'number') {
           this.store.dispatch(
-            setToteBarcode({ article: result.article, quantity: result.quantity })
+            setToteBarcode({ barcode: code, article: result.article, quantity: result.quantity })
           );
           // Navigate to details page after successful scan
           this.router.navigate(['/tote-details']);

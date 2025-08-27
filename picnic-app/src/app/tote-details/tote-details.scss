@@ -35,3 +35,60 @@
 	color: #333;
 	margin-top: 0.5rem;
 }
+
+.poor-row {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 1.25rem 0;
+}
+
+.poor-counter {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.poor-counter label {
+	font-size: 0.95rem;
+	color: #555;
+	margin-bottom: 0.35rem;
+}
+
+.controls {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.controls .count {
+	min-width: 40px;
+	text-align: center;
+	font-weight: 600;
+}
+
+/* Style the +/- icon buttons to look like pill buttons */
+.controls button[mat-icon-button] {
+	// border-radius: 8px;
+	width: 36px;
+	height: 36px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: none;
+	background: #fff;
+	border: 1px solid rgba(0,0,0,0.08);
+	color: #333;
+}
+
+.controls button[mat-icon-button]:hover {
+	background: #f0f0f0;
+}
+
+.actions {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+  border-top: 1px solid #969696;
+	padding: 1rem 0;
+}

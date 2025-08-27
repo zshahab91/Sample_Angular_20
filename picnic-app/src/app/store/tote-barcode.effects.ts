@@ -26,7 +26,7 @@ export class ToteBarcodeEffects {
       ofType(loadToteBarcode),
       mergeMap(({ barcode }) =>
         this.api.getToteContents(barcode).pipe(
-          map((result: any) => setToteBarcode({ article: result.article, quantity: result.quantity })),
+          map((result: any) => setToteBarcode({ barcode, article: result.article, quantity: result.quantity })),
           catchError(error => of(loadToteBarcodeFailure({ error })))
         )
       )

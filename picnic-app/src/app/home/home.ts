@@ -60,7 +60,10 @@ export class HomeComponent implements OnDestroy {
         if (result) {
           console.log(result);
           const contents = result.contents;
-          this.store.dispatch(setToteBarcode({ article: contents.article, quantity: contents.quantity }));
+          // include the scanned barcode so downstream screens can call complete/report endpoints
+          this.store.dispatch(
+            setToteBarcode({ barcode: code, article: contents.article, quantity: contents.quantity })
+          );
           this.toast.show('Tote loaded successfully!', 'success');
           this.router.navigate(['/tote-details']);
         }
