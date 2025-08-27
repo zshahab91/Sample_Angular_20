@@ -14,8 +14,8 @@ export class ApiService {
   }
 
   // Example: complete tote
-  completeTote(barcode: string, data: any): Observable<any> {
-    return this.http.post(`${this.API_URL}/tote/${barcode}/complete`, data);
+  completeTote(barcode: string): Observable<any> {
+    return this.http.post(`${this.API_URL}/tote/${barcode}/complete`, null);
   }
 
   // Example: report issue

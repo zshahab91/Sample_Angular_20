@@ -15,12 +15,13 @@ import { ToastService } from '../services/toast.service';
   standalone: true,
   imports: [CommonModule, MatCardModule, MatButtonModule, MatIconModule],
   templateUrl: './tote-details.html',
-  styleUrl: './tote-details.scss'
+  styleUrl: './tote-details.scss',
 })
 export class ToteDetailsComponent {
   // convert the store observable to a signal so templates can use @if cleanly
   tote = null as any;
   poorCount = signal(0);
+  loading = signal(false);
 
   // convenience getters for template
   get quantity() {
@@ -61,12 +62,14 @@ export class ToteDetailsComponent {
 
     if (poor === 0) {
       // complete the tote and return to home
-      this.api.completeTote(barcode, { poorQuantity: 0 }).subscribe({
-        next: () => {
-          this.toast.show('Tote completed successfully.', 'success');
-          this.router.navigate(['/']);
+      this.api.completeTote(barcode).subscribe({
+        next: (res) => {
+          this.loading.set(false);
+          this.toast.show(res?.message || 'Tote completed successfully.', 'success');
+          setTimeout(() => this.router.navigate(['/']), 500);
         },
         error: (err) => {
+          this.loading.set(false);
           this.toast.show(err?.error?.error || 'Failed to complete tote', 'error');
         },
       });

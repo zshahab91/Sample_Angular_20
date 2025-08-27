@@ -1,0 +1,27 @@
+.report-card {
+  max-width: 480px;
+  margin: 2rem auto;
+  padding: 1.25rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  text-align: left;
+}
+
+.report-card h2 {
+  margin: 0 0 0.5rem 0;
+}
+
+mat-nav-list a.mat-list-item {
+  cursor: pointer;
+}
+
+mat-nav-list a.selected {
+  background: rgba(33,150,243,0.08);
+  border-left: 3px solid #2196f3;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}

@@ -1,5 +1,5 @@
-<mat-card class="tote-details-card" *ngIf="tote() as t; else noTote">
-  <div *ngIf="t.article; else noArticle">
+<mat-card class="tote-details-card" *ngIf="tote() as t;">
+  <div *ngIf="t.article;">
     <div class="tote-details-img-wrap">
       <img [src]="t.article.image" [alt]="t.article.name" class="tote-details-img" />
     </div>
@@ -30,17 +30,3 @@
     </div>
   </div>
 </mat-card>
-
-<ng-template #noArticle>
-  <div class="tote-details-info">
-    <h2>No tote data found.</h2>
-  </div>
-</ng-template>
-
-<ng-template #noTote>
-  <mat-card class="tote-details-card">
-    <div class="tote-details-info">
-      <h2>No tote data found.</h2>
-    </div>
-  </mat-card>
-</ng-template>
