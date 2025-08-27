@@ -42,6 +42,21 @@ export class ToteDetailsComponent {
 
     if (code && article && quantity) {
       this.tote.set({ barcode: code, article, quantity });
+    } else if (code) {
+      // If only barcode is present, fetch tote contents from backend
+      this.loading.set(true);
+      this.api.getToteContents(code).subscribe({
+        next: (result) => {
+          const contents = result?.contents ?? result;
+          this.tote.set({ barcode: code, article: contents.article, quantity: contents.quantity });
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.toast.show(err?.error?.error || 'Failed to load tote', 'error');
+          this.router.navigate(['/']);
+        }
+      });
     } else {
       // If we don't have enough data, redirect to home
       this.router.navigate(['/']);
