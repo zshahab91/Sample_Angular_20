@@ -9,10 +9,7 @@
       <h1>Warehouse Tote Quality Check</h1>
       <p>Scan a tote barcode to begin the quality check process.</p>
       <!-- Barcode preview -->
-      <div class="barcode-preview" aria-hidden="false">
-        <div class="barcode-lines" role="img" aria-label="Barcode bands"></div>
-      </div>
-      <br/>
+  <img src="/barcode.png" alt="Barcode preview" style="width:60%;display:block;margin: 0 auto;" />
       <mat-form-field appearance="outline" class="barcode-field">
         <mat-icon matPrefix>qr_code</mat-icon>
         <input matInput placeholder="Scan or type barcode" [ngModel]="barcode()" (ngModelChange)="barcode.set($event)" />
