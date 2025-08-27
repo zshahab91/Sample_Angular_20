@@ -15,8 +15,6 @@
         style="width: 60%; display: block; margin: 0 auto"
       />
       <div class="scanner-status">
-        <mat-icon color="primary">qr_code_scanner</mat-icon>
-        <span>Scanner active. Please scan a barcode.</span>
         @if (lastScannedBarcode()) {
           <div class="last-barcode">Last scanned: <b>{{ lastScannedBarcode() }}</b></div>
         }

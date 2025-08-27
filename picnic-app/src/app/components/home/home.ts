@@ -7,22 +7,20 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
-import { Subscription, of } from 'rxjs';
+import { Subscription } from 'rxjs';
 import {
   distinctUntilChanged,
   filter as rxFilter,
-  throttleTime,
-  switchMap,
+
   tap,
 } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { createScannerMock } from '../../helpers/mock-scanner';
 import {
-  validateScan,
-  isDuplicateScan,
-  isAllowedBarcode,
-  duplicateFilterWithin,
+  validateBarcodePrefix,
+  validateThrottle,
+  validateDuplicate,
 } from '../../helpers/scan-utils';
 import { ToastService } from '../../services/toast.service';
 @Component({
@@ -61,39 +59,33 @@ export class HomeComponent implements OnDestroy {
     });
     // Listen for barcode scans from createScannerMock, with validation and deduplication (browser only)
     if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-      let lastBarcode: string | null = null;
-      let lastScanTime = 0;
+      let lastScanned: string | undefined;
+      let lastScanTime: number | undefined;
       this.scannerSub = createScannerMock()
         .pipe(
           tap((barcode: string) => {
-            if (!isAllowedBarcode(barcode)) {
-              this.toast.show('Invalid barcode: must start with 10, 20, or 30', 'error');
-            }
+            const v = validateBarcodePrefix(barcode);
+            if (!v.ok) this.toast.show(v.message!, 'error');
           }),
+          rxFilter((barcode: string) => validateBarcodePrefix(barcode).ok),
           tap((_barcode: string) => {
-            const now = Date.now();
-            if (now - lastScanTime < 500) {
-              this.toast.show('Please wait before scanning again', 'error');
-            }
+            const v = validateThrottle(lastScanTime);
+            if (!v.ok) this.toast.show(v.message!, 'error');
           }),
-          rxFilter(() => {
-            const now = Date.now();
-            if (now - lastScanTime < 500) {
-              return false;
-            }
-            lastScanTime = now;
+          rxFilter((_barcode: string) => {
+            const v = validateThrottle(lastScanTime);
+            if (!v.ok) return false;
+            lastScanTime = Date.now();
             return true;
           }),
           tap((barcode: string) => {
-            if (barcode === lastBarcode) {
-              this.toast.show('Duplicate scan ignored', 'error');
-            }
+            const v = validateDuplicate(barcode, lastScanned, lastScanTime);
+            if (!v.ok) this.toast.show(v.message!, 'error');
           }),
           rxFilter((barcode: string) => {
-            if (barcode === lastBarcode) {
-              return false;
-            }
-            lastBarcode = barcode;
+            const v = validateDuplicate(barcode, lastScanned, lastScanTime);
+            if (!v.ok) return false;
+            lastScanned = barcode;
             return true;
           }),
           distinctUntilChanged()
@@ -108,41 +100,24 @@ export class HomeComponent implements OnDestroy {
 
   scan() {
     const code = this.barcode();
-    const v = validateScan(code);
-    if (!v.ok) {
-      this.toast.show(v.message || 'Invalid barcode', 'error');
-      return;
-    }
-    if (isDuplicateScan(code, this.lastScanned, this.lastScanTime)) return;
-    this.lastScanned = code;
-    this.lastScanTime = Date.now();
-    if (this.scannerSub) {
-      this.scannerSub.unsubscribe();
-      this.scannerSub = undefined;
-    }
-    // Throttle API call to 500ms
-    of(code)
-      .pipe(
-        throttleTime(500),
-        switchMap((barcode) => this.api.getToteContents(barcode))
-      )
-      .subscribe({
-        next: (result) => {
-          const contents = result?.contents ?? result;
-          this.router.navigate(['/tote-details'], {
-            queryParams: {
-              barcode: code,
-            },
-            state: {
-              article: contents.article,
-              quantity: contents.quantity,
-            },
-          });
-        },
-        error: (err) => {
-          this.toast.show(err?.error?.error || 'Failed to load tote', 'error');
-        },
-      });
+    // API call for tote contents; validation and throttling are handled in the scanner pipeline
+    this.api.getToteContents(code).subscribe({
+      next: (result) => {
+        const contents = result?.contents ?? result;
+        this.router.navigate(['/tote-details'], {
+          queryParams: {
+            barcode: code,
+          },
+          state: {
+            article: contents.article,
+            quantity: contents.quantity,
+          },
+        });
+      },
+      error: (err) => {
+        this.toast.show(err?.error?.error || 'Failed to load tote', 'error');
+      },
+    });
   }
 
   // Simulator removed: always listening for barcode scans
