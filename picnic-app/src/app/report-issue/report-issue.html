@@ -1,15 +1,25 @@
+@if (true) {
 <mat-card class="report-card">
-	<h2>Report an issue</h2>
-	<p *ngIf="poorCount !== undefined">Reported poor quantity: <b>{{ poorCount }}</b></p>
+  <h2>Report an issue</h2>
+  @if (poorCount !== undefined) {
+  <p>
+    Reported poor quantity: <b>{{ poorCount }}</b>
+  </p>
+  }
 
-	<mat-nav-list>
-		<a mat-list-item *ngFor="let i of issues" (click)="select(i)" [class.selected]="selected() === i">
-			{{ i }}
-		</a>
-	</mat-nav-list>
+  <mat-nav-list>
+    @for (i of issues; track i) {
+    <a mat-list-item (click)="select(i)" [class.selected]="selected() === i">
+      {{ i }}
+    </a>
+    }
+  </mat-nav-list>
 
-	<div class="actions">
-		<button mat-flat-button color="primary" (click)="submit()" [disabled]="loading()">Submit</button>
-		<button mat-button (click)="cancel()" [disabled]="loading()">Cancel</button>
-	</div>
+  <div class="actions">
+    <button mat-flat-button color="primary" (click)="submit()" [disabled]="loading()">
+      Submit
+    </button>
+    <button mat-button (click)="cancel()" [disabled]="loading()">Cancel</button>
+  </div>
 </mat-card>
+}
