@@ -106,11 +106,9 @@ export class ToteDetailsComponent {
     // pass state (barcode and poorCount)
     this.router.navigate(['/report-issue'], {
       queryParams: {
-        barcode
-      },
-      state: {
+        barcode,
         poorCount
-      },
+      }
     });
   }
 }

@@ -13,7 +13,7 @@ import { ToastService } from '../../services/toast.service';
   standalone: true,
   imports: [CommonModule, MatCardModule, MatListModule, MatButtonModule, FormsModule],
   templateUrl: './report-issue.html',
-  styleUrl: './report-issue.scss'
+  styleUrl: './report-issue.scss',
 })
 export class ReportIssueComponent {
   // static list of issues
@@ -25,13 +25,16 @@ export class ReportIssueComponent {
   barcode: string | undefined;
   poorCount: number | undefined;
 
-  constructor(private router: Router, private route: ActivatedRoute, private api: ApiService, private toast: ToastService) {
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private api: ApiService,
+    private toast: ToastService
+  ) {
     // Read barcode from query params and poorCount from navigation state
     const qp = this.route.snapshot.queryParamMap;
     const barcode = qp.get('barcode');
-    const nav = (typeof window !== 'undefined' && (window as any).history?.state) || {};
-    const poorCount = nav.poorCount;
-
+    const poorCount = qp.get('poorCount');
     if (!barcode || poorCount === null || poorCount === undefined) {
       this.router.navigate(['/']);
       return;
@@ -69,7 +72,7 @@ export class ReportIssueComponent {
       error: (err) => {
         this.loading.set(false);
         this.toast.show(err?.error?.error || 'Failed to report issue', 'error');
-      }
+      },
     });
   }
 
