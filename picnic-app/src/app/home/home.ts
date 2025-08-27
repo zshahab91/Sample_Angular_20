@@ -58,7 +58,9 @@ export class HomeComponent implements OnDestroy {
     this.api.getToteContents(code).subscribe({
       next: (result) => {
         if (result) {
-          this.store.dispatch(setToteBarcode({ article: result.article, quantity: result.quantity }));
+          console.log(result);
+          const contents = result.contents;
+          this.store.dispatch(setToteBarcode({ article: contents.article, quantity: contents.quantity }));
           this.toast.show('Tote loaded successfully!', 'success');
           this.router.navigate(['/tote-details']);
         }
