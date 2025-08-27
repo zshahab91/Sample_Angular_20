@@ -65,7 +65,7 @@ export class HomeComponent implements OnDestroy {
             setToteBarcode({ barcode: code, article: contents.article, quantity: contents.quantity })
           );
           this.toast.show('Tote loaded successfully!', 'success');
-          this.router.navigate(['/tote-details']);
+          this.router.navigate(['/tote-details'], { queryParams: { barcode: code } });
         }
       },
       error: (err) => {

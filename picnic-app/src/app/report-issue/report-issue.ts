@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatListModule } from '@angular/material/list';
 import { MatButtonModule } from '@angular/material/button';
@@ -25,10 +25,12 @@ export class ReportIssueComponent {
   barcode: string | undefined;
   poorCount: number | undefined;
 
-  constructor(private router: Router, private api: ApiService, private toast: ToastService) {
-    const state: any = this.router.getCurrentNavigation()?.extras?.state || (window && (window as any).history?.state) || {};
-    this.barcode = state?.barcode;
-    this.poorCount = state?.poorCount;
+  constructor(private router: Router, private route: ActivatedRoute, private api: ApiService, private toast: ToastService) {
+    // Prefer query params for navigation state; fall back to history.state for compatibility
+    const qp = this.route.snapshot.queryParamMap;
+    this.barcode = qp.get('barcode') || (window && (window as any).history?.state?.barcode) || undefined;
+    const poor = qp.get('poorCount') ?? (window && (window as any).history?.state?.poorCount);
+    this.poorCount = poor !== null && poor !== undefined ? Number(poor) : undefined;
   }
 
   select(issue: string) {

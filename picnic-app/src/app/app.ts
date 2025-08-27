@@ -58,7 +58,7 @@ export class App implements OnDestroy {
             setToteBarcode({ barcode: code, article: result.article, quantity: result.quantity })
           );
           // Navigate to details page after successful scan
-          this.router.navigate(['/tote-details']);
+          this.router.navigate(['/tote-details'], { queryParams: { barcode: code } });
         }
       },
       error: (err) => {

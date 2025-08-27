@@ -1,13 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Store, select } from '@ngrx/store';
-import { ToteBarcodeState } from '../store/tote-barcode.store';
+import { ToteBarcodeState, setToteBarcode } from '../store/tote-barcode.store';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ApiService } from '../services/api.service';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { ToastService } from '../services/toast.service';
 
 @Component({
@@ -32,9 +32,33 @@ export class ToteDetailsComponent {
     private store: Store<{ toteBarcode: ToteBarcodeState }>,
     private api: ApiService,
     private router: Router,
+    private route: ActivatedRoute,
     private toast: ToastService
   ) {
     this.tote = toSignal(this.store.pipe(select('toteBarcode')));
+    // If the URL contains a barcode, try to load its contents (useful for deep links)
+    const qp = this.route.snapshot.queryParamMap;
+    const code = qp.get('barcode');
+    if (code) {
+      const current = this.tote();
+      if (!current || current.barcode !== code) {
+        this.loading.set(true);
+        this.api.getToteContents(code).subscribe({
+          next: (result) => {
+            const contents = result?.contents ?? result;
+            this.store.dispatch(
+              setToteBarcode({ barcode: code, article: contents.article, quantity: contents.quantity })
+            );
+            this.loading.set(false);
+          },
+          error: (err) => {
+            this.loading.set(false);
+            this.toast.show(err?.error?.error || 'Failed to load tote', 'error');
+            this.router.navigate(['/']);
+          },
+        });
+      }
+    }
   }
 
   increment() {
